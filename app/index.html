@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pallati Im – App</title>
+<meta name="claude:search" content="Working web prototype of Pallati Im, a building-management app for apartment administrators. Track apartments and families, mark monthly fees as paid, add shared expenses and split them equally, by persons or by square metres. Albanian and English, lek or euro, with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical admin tool — the notebook of the building, made trustworthy
+   IDEA: the building's ledger, with the brand's painted-façade colours as status signals
+   PICTURE: the live month summary — collected vs due as a big figure with a striped meter
+   COLOUR and TYPE: façade blue header, white/soft cards, green paid, coral unpaid, orange accent; Outfit + Inter
+   LAYOUT: app shell — header, tab bar, single column of cards up to 880px */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#0d1424);--card:light-dark(#fff,#151e34);--ink:light-dark(#14203b,#eef2fb);--mut:light-dark(#5a6680,#a5afc6);--line:light-dark(#e2e6f0,#26324f);--blue:#1f3f8f;--deep:#142b66;--or:#f08a24;--ye:#f6c945;--gr:#2f9e6b;--co:#e5533f;--grs:light-dark(#e3f4ec,#173528);--cos:light-dark(#fde8e4,#3a1d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:14px max(4vw,14px) 0;position:sticky;top:0;z-index:5}
+.row1{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bname{font:700 19px Outfit,sans-serif;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bname small{display:block;font:500 12px Inter,sans-serif;opacity:.75}
+.pill{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:10px;overflow:hidden}
+.pill button{background:none;border:0;color:#fff;min-width:42px;min-height:36px;font-weight:600;font-size:13px;cursor:pointer}
+.pill button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.tabs{max-width:880px;margin:10px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;color:#dfe6fa;padding:10px 14px 12px;min-height:44px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--ye)}
+.month{max-width:880px;margin:16px auto 0;padding:0 max(4vw,14px);display:flex;align-items:center;gap:8px}
+.month h2{font-size:22px;margin-right:auto}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px;line-height:1}
+.demo{max-width:880px;margin:8px auto 0;padding:0 max(4vw,14px);font-size:13px;color:var(--mut)}
+</style>
+<header class="top">
+  <div class="row1">
+    <div class="bname" id="bname"></div>
+    <div class="pill" id="lang"><button data-v="sq">SQ</button><button data-v="en">EN</button></div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+</header>
+<div class="month"><button class="ib" id="prev" aria-label="Previous month">‹</button><h2 id="mlabel" class="num"></h2><button class="ib" id="next" aria-label="Next month">›</button></div>
+<p class="demo" id="demo"></p>
+
+<style>
+main{max-width:880px;margin:0 auto;padding:12px max(4vw,14px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.hero{background:var(--deep);color:#fff;border:0}
+.big{font:800 clamp(30px,8vw,44px)/1 Outfit,sans-serif}
+.sub{color:#c7d2f2;margin-top:6px}
+.meter{height:14px;border-radius:7px;background:rgba(255,255,255,.18);margin-top:16px;overflow:hidden}
+.meter i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--or) 0 33%,var(--ye) 33% 66%,var(--gr) 66% 100%);background-size:180px 100%;border-radius:7px;transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font:700 24px Outfit,sans-serif}.stat span{color:var(--mut);font-size:14px}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.sec h3{font-size:18px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.apt{flex:none;width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font:700 15px Outfit,sans-serif}
+.grow{flex:1}.grow b{display:block}.grow small{color:var(--mut);font-size:13px}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.ok{background:var(--grs);color:var(--gr)}.no{background:var(--cos);color:var(--co)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.or{background:var(--or);color:#14203b}
+.btn.danger{background:none;color:var(--co);border:1px solid var(--co)}
+.amt{text-align:right}
+.empty{padding:28px 16px;text-align:center;color:var(--mut)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.exp summary{list-style:none;cursor:pointer}details.exp summary::-webkit-details-marker{display:none}
+.shares{padding:0 16px 14px 72px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-size:14px;color:var(--mut)}
+.shares .num{color:var(--ink)}
+@media(max-width:520px){.shares{padding-left:16px}.item{padding:12px}.hide-s{display:none}}
+</style>
+<main id="view"></main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,16,32,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.ov.open{display:flex}
+.sheet{background:var(--card);border-radius:20px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.sheet h3{font-size:21px;margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+input,select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.acts .danger{margin-right:auto}
+.err{color:var(--co);font-size:14px;min-height:20px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.show{opacity:1}
+@media(min-width:700px){.ov{align-items:center}}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T={
+sq:{sum:'Përmbledhje',fees:'Kuotat',exp:'Shpenzimet',res:'Banorët',set:'Cilësimet',demo:'Të dhëna shembull — ndryshojini lirisht. Ruhen vetëm në këtë shfletues.',
+collected:'mbledhur nga',due:'Për t’u mbledhur',paidF:'Familje që kanë paguar',expM:'Shpenzime këtë muaj',remain:'Mbetur pa mbledhur',unpaidL:'Pa paguar ende',allPaid:'Të gjithë kanë paguar këtë muaj.',
+fee:'Kuota',shares:'Shpenzime',paid:'Paguar',unpaid:'Pa paguar',markPaid:'Shëno paguar',undo:'Anulo',all:'Të gjithë',onlyUnpaid:'Vetëm pa paguar',
+addExp:'Shto shpenzim',noExp:'Asnjë shpenzim për këtë muaj.',split:'Ndarja',equal:'Njësoj për çdo apartament',persons:'Sipas numrit të personave',m2:'Sipas m²',
+desc:'Përshkrimi',amount:'Shuma',date:'Data',save:'Ruaj',cancel:'Anulo',del:'Fshi',
+addApt:'Shto apartament',editApt:'Ndrysho apartamentin',aptNo:'Nr. apartamentit',family:'Familja',pers:'Persona',area:'Sipërfaqja (m²)',phone:'Telefoni (opsional)',noApt:'Shtoni apartamentin e parë.',
+bName:'Emri i pallatit',bFee:'Kuota mujore për apartament',cur:'Monedha',curNote:'Shumat nuk konvertohen: zgjidhni monedhën kur krijoni pallatin.',reset:'Rivendos të dhënat shembull',resetQ:'Të rivendosen të dhënat shembull? Ndryshimet tuaja do të fshihen.',yes:'Po, rivendos',
+apts:'apartamente',per:'pers.',saved:'U ruajt',deleted:'U fshi',req:'Plotësoni fushat e detyrueshme.',total:'Gjithsej',share:'pjesa',
+months:['Janar','Shkurt','Mars','Prill','Maj','Qershor','Korrik','Gusht','Shtator','Tetor','Nëntor','Dhjetor']},
+en:{sum:'Summary',fees:'Fees',exp:'Expenses',res:'Residents',set:'Settings',demo:'Sample data — change anything. It is saved only in this browser.',
+collected:'collected of',due:'Due this month',paidF:'Families paid',expM:'Expenses this month',remain:'Still to collect',unpaidL:'Not paid yet',allPaid:'Everyone has paid this month.',
+fee:'Fee',shares:'Expenses',paid:'Paid',unpaid:'Unpaid',markPaid:'Mark paid',undo:'Undo',all:'All',onlyUnpaid:'Unpaid only',
+addExp:'Add expense',noExp:'No expenses this month.',split:'Split',equal:'Equally per apartment',persons:'By number of persons',m2:'By m²',
+desc:'Description',amount:'Amount',date:'Date',save:'Save',cancel:'Cancel',del:'Delete',
+addApt:'Add apartment',editApt:'Edit apartment',aptNo:'Apartment no.',family:'Family',pers:'Persons',area:'Area (m²)',phone:'Phone (optional)',noApt:'Add your first apartment.',
+bName:'Building name',bFee:'Monthly fee per apartment',cur:'Currency',curNote:'Amounts are not converted: choose the currency when you set up the building.',reset:'Reset sample data',resetQ:'Reset the sample data? Your changes will be deleted.',yes:'Yes, reset',
+apts:'apartments',per:'pers.',saved:'Saved',deleted:'Deleted',req:'Fill in the required fields.',total:'Total',share:'share',
+months:['January','February','March','April','May','June','July','August','September','October','November','December']}};
+
+const now=new Date();
+const mk=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const cur0=mk(now.getFullYear(),now.getMonth());
+const prevM=mk(now.getMonth()?now.getFullYear():now.getFullYear()-1,(now.getMonth()+11)%12);
+function sample(){
+  const fam=[['1','Hoxha',4,78],['2','Kola',2,62],['3','Shehu',3,78],['4','Leka',5,95],['5','Dervishi',2,62],['6','Gjoka',3,78],['7','Marku',1,48],['8','Prifti',4,95]];
+  const apts=fam.map((f,i)=>({id:'a'+(i+1),nr:f[0],family:f[1],persons:f[2],m2:f[3],phone:''}));
+  return {lang:'sq',cur:'ALL',name:'Pallati B, Hyrja 2',fee:1000,apts,
+    exp:[{id:'e1',month:cur0,desc:'Pastrimi i shkallëve',amount:6000,split:'equal'},{id:'e2',month:cur0,desc:'Drita e shkallëve',amount:2400,split:'equal'},{id:'e3',month:cur0,desc:'Riparim i ashensorit',amount:18000,split:'m2'},{id:'e4',month:prevM,desc:'Pastrimi i shkallëve',amount:6000,split:'equal'}],
+    paid:{[cur0]:['a1','a2','a4','a6','a7'],[prevM]:apts.map(a=>a.id)}};
+}
+const KEY='pallatiim-app-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+if(!S||!S.apts)S=sample();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+let tab='sum',month=cur0,filter='all';
+const $=id=>document.getElementById(id);
+const t=k=>T[S.lang][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=v=>S.cur==='EUR'?Math.round(v*100)/100:Math.round(v);
+const money=v=>S.cur==='EUR'?'€'+rnd(v).toLocaleString(S.lang==='sq'?'sq-AL':'en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}):rnd(v).toLocaleString('sq-AL').replace(/ |,/g,' ')+' L';
+const mLabel=m=>{const[y,mo]=m.split('-');return t('months')[+mo-1]+' '+y};
+function sharesOf(e){
+  const key=e.split==='persons'?'persons':e.split==='m2'?'m2':null;
+  const tot=key?S.apts.reduce((s,a)=>s+(+a[key]||0),0):S.apts.length;
+  const out={};S.apts.forEach(a=>out[a.id]=tot?rnd(e.amount*(key?(+a[key]||0):1)/tot):0);return out;
+}
+function dueFor(m){
+  const ex=S.exp.filter(e=>e.month===m),out={};
+  S.apts.forEach(a=>out[a.id]={fee:+S.fee||0,sh:0});
+  ex.forEach(e=>{const s=sharesOf(e);for(const id in s)if(out[id])out[id].sh+=s[id]});
+  for(const id in out)out[id].total=rnd(out[id].fee+out[id].sh);
+  return out;
+}
+const isPaid=(m,id)=>(S.paid[m]||[]).includes(id);
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),1600)}
+
+function shell(){
+  document.documentElement.lang=S.lang;
+  $('bname').innerHTML=esc(S.name)+'<small>'+S.apts.length+' '+t('apts')+' · '+(S.cur==='EUR'?'Euro':'Lekë')+'</small>';
+  $('lang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.lang));
+  $('tabs').innerHTML=['sum','fees','exp','res','set'].map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${t(k)}</button>`).join('');
+  $('mlabel').textContent=mLabel(month);
+  $('demo').textContent=t('demo');
+  const show=tab!=='res'&&tab!=='set';
+  document.querySelector('.month').style.display=show?'':'none';
+}
+function aptRow(a,right,sub){return `<div class="item"><div class="apt">${esc(a.nr)}</div><div class="grow"><b>${esc(a.family)}</b><small>${sub}</small></div>${right}</div>`}
+
+const views={
+sum(){
+  const d=dueFor(month);let due=0,got=0,np=0;
+  S.apts.forEach(a=>{due+=d[a.id].total;if(isPaid(month,a.id)){got+=d[a.id].total;np++}});
+  const ex=S.exp.filter(e=>e.month===month).reduce((s,e)=>s+e.amount,0);
+  const pct=due?Math.round(got/due*100):0;
+  const un=S.apts.filter(a=>!isPaid(month,a.id));
+  return `<div class="card hero"><div class="big num">${money(got)}</div><div class="sub">${t('collected')} <span class="num">${money(due)}</span> · ${pct}%</div><div class="meter"><i style="width:${pct}%"></i></div></div>
+  <div class="stats"><div class="stat"><b class="num">${np} / ${S.apts.length}</b><span>${t('paidF')}</span></div><div class="stat"><b class="num">${money(due-got)}</b><span>${t('remain')}</span></div><div class="stat"><b class="num">${money(ex)}</b><span>${t('expM')}</span></div></div>
+  <div class="sec"><h3>${t('unpaidL')}</h3></div>
+  <div class="list">${un.length?un.map(a=>aptRow(a,`<span class="num amt">${money(d[a.id].total)}</span><button class="btn" data-pay="${a.id}">${t('markPaid')}</button>`,`${t('fee')} ${money(d[a.id].fee)} + ${t('shares').toLowerCase()} ${money(d[a.id].sh)}`)).join(''):`<div class="empty">${t('allPaid')}</div>`}</div>`;
+},
+fees(){
+  const d=dueFor(month);
+  const rows=S.apts.filter(a=>filter==='all'||!isPaid(month,a.id));
+  return `<div class="sec"><div class="seg"><button data-f="all" aria-pressed="${filter==='all'}">${t('all')}</button><button data-f="un" aria-pressed="${filter==='un'}">${t('onlyUnpaid')}</button></div></div>
+  <div class="list">${rows.length?rows.map(a=>{const p=isPaid(month,a.id);return aptRow(a,`<span class="chip ${p?'ok':'no'} hide-s">${p?t('paid'):t('unpaid')}</span><span class="num amt"><b>${money(d[a.id].total)}</b></span><button class="btn ${p?'ghost':''}" data-pay="${a.id}">${p?t('undo'):t('markPaid')}</button>`,`${t('fee')} ${money(d[a.id].fee)} + ${t('shares').toLowerCase()} ${money(d[a.id].sh)}`)}).join(''):`<div class="empty">${t('allPaid')}</div>`}</div>`;
+},
+exp(){
+  const ex=S.exp.filter(e=>e.month===month);
+  const tot=ex.reduce((s,e)=>s+e.amount,0);
+  return `<div class="sec"><h3>${t('total')}: <span class="num">${money(tot)}</span></h3><button class="btn or" id="addExp">+ ${t('addExp')}</button></div>
+  <div class="list">${ex.length?ex.map(e=>{const s=sharesOf(e);return `<details class="exp"><summary class="item"><div class="apt">${e.split==='m2'?'m²':e.split==='persons'?'P':'='}</div><div class="grow"><b>${esc(e.desc)}</b><small>${t(e.split)}</small></div><span class="num amt"><b>${money(e.amount)}</b></span><button class="ib" data-delx="${e.id}" aria-label="${t('del')}">×</button></summary><div class="shares">${S.apts.map(a=>`<span>${esc(a.nr)} · ${esc(a.family)}</span><span class="num">${money(s[a.id])}</span>`).join('')}</div></details>`}).join(''):`<div class="empty">${t('noExp')}</div>`}</div>`;
+},
+res(){
+  return `<div class="sec"><h3>${S.apts.length} ${t('apts')}</h3><button class="btn or" id="addApt">+ ${t('addApt')}</button></div>
+  <div class="list">${S.apts.length?S.apts.map(a=>aptRow(a,`<button class="btn ghost" data-edit="${a.id}">✎</button>`,`${a.persons} ${t('per')} · ${a.m2} m²${a.phone?' · '+esc(a.phone):''}`)).join(''):`<div class="empty">${t('noApt')}</div>`}</div>`;
+},
+set(){
+  return `<div class="card"><label for="sName">${t('bName')}</label><input id="sName" value="${esc(S.name)}">
+  <label for="sFee">${t('bFee')} (${S.cur==='EUR'?'€':'L'})</label><input id="sFee" type="number" min="0" step="${S.cur==='EUR'?'0.5':'50'}" inputmode="decimal" value="${S.fee}">
+  <label>${t('cur')}</label><div class="seg"><button data-cur="ALL" aria-pressed="${S.cur==='ALL'}">Lekë (ALL)</button><button data-cur="EUR" aria-pressed="${S.cur==='EUR'}">Euro (EUR)</button></div>
+  <p style="color:var(--mut);font-size:14px;margin:8px 0 0">${t('curNote')}</p>
+  <div class="acts"><button class="btn" id="saveSet">${t('save')}</button></div></div>
+  <button class="btn danger" id="reset">${t('reset')}</button>`;
+}};
+
+function render(){shell();$('view').innerHTML=views[tab]();}
+
+function sheet(html){$('sheet').innerHTML=html;$('ov').classList.add('open');const f=$('sheet').querySelector('input');if(f)f.focus()}
+function close(){$('ov').classList.remove('open')}
+function aptForm(a){
+  sheet(`<h3>${a?t('editApt'):t('addApt')}</h3><div class="two"><div><label for="fNr">${t('aptNo')} *</label><input id="fNr" value="${a?esc(a.nr):''}"></div><div><label for="fFam">${t('family')} *</label><input id="fFam" value="${a?esc(a.family):''}"></div></div>
+  <div class="two"><div><label for="fP">${t('pers')}</label><input id="fP" type="number" min="0" inputmode="numeric" value="${a?a.persons:1}"></div><div><label for="fM">${t('area')}</label><input id="fM" type="number" min="0" inputmode="decimal" value="${a?a.m2:60}"></div></div>
+  <label for="fPh">${t('phone')}</label><input id="fPh" type="tel" value="${a?esc(a.phone||''):''}"><div class="err" id="err"></div>
+  <div class="acts">${a?`<button class="btn danger" id="fDel">${t('del')}</button>`:''}<button class="btn ghost" id="fCancel">${t('cancel')}</button><button class="btn" id="fSave">${t('save')}</button></div>`);
+  $('fCancel').onclick=close;
+  if(a)$('fDel').onclick=()=>{S.apts=S.apts.filter(x=>x.id!==a.id);for(const m in S.paid)S.paid[m]=S.paid[m].filter(i=>i!==a.id);save();close();render();toast(t('deleted'))};
+  $('fSave').onclick=()=>{const nr=$('fNr').value.trim(),fam=$('fFam').value.trim();if(!nr||!fam){$('err').textContent=t('req');return}
+    const o={nr,family:fam,persons:Math.max(0,+$('fP').value||0),m2:Math.max(0,+$('fM').value||0),phone:$('fPh').value.trim()};
+    if(a)Object.assign(a,o);else S.apts.push({id:'a'+Date.now(),...o});save();close();render();toast(t('saved'))};
+}
+function expForm(){
+  sheet(`<h3>${t('addExp')}</h3><label for="xD">${t('desc')} *</label><input id="xD" placeholder="${S.lang==='sq'?'p.sh. Pastrimi i shkallëve':'e.g. Stair cleaning'}">
+  <label for="xA">${t('amount')} (${S.cur==='EUR'?'€':'L'}) *</label><input id="xA" type="number" min="0" inputmode="decimal">
+  <label for="xS">${t('split')}</label><select id="xS"><option value="equal">${t('equal')}</option><option value="persons">${t('persons')}</option><option value="m2">${t('m2')}</option></select>
+  <div class="err" id="err"></div><div class="acts"><button class="btn ghost" id="xC">${t('cancel')}</button><button class="btn" id="xSave">${t('save')}</button></div>`);
+  $('xC').onclick=close;
+  $('xSave').onclick=()=>{const d=$('xD').value.trim(),a=+$('xA').value;if(!d||!(a>0)){$('err').textContent=t('req');return}
+    S.exp.push({id:'e'+Date.now(),month,desc:d,amount:a,split:$('xS').value});save();close();render();toast(t('saved'))};
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(e.target===$('ov')){close();return}
+  if(!b)return;
+  if(b.dataset.t){tab=b.dataset.t;render();return}
+  if(b.dataset.v){S.lang=b.dataset.v;save();render();return}
+  if(b.dataset.f){filter=b.dataset.f==='un'?'un':'all';render();return}
+  if(b.dataset.pay){const L=S.paid[month]||(S.paid[month]=[]);const i=L.indexOf(b.dataset.pay);i<0?L.push(b.dataset.pay):L.splice(i,1);save();render();return}
+  if(b.dataset.edit){aptForm(S.apts.find(a=>a.id===b.dataset.edit));return}
+  if(b.dataset.delx){e.preventDefault();S.exp=S.exp.filter(x=>x.id!==b.dataset.delx);save();render();toast(t('deleted'));return}
+  if(b.dataset.cur){S.cur=b.dataset.cur;save();render();return}
+  if(b.id==='addApt')aptForm(null);
+  else if(b.id==='addExp')expForm();
+  else if(b.id==='prev'||b.id==='next'){let[y,m]=month.split('-').map(Number);m+=b.id==='next'?1:-1;if(m>12){m=1;y++}if(m<1){m=12;y--}month=mk(y,m-1);render()}
+  else if(b.id==='saveSet'){S.name=$('sName').value.trim()||S.name;S.fee=Math.max(0,+$('sFee').value||0);save();render();toast(t('saved'))}
+  else if(b.id==='reset'){sheet(`<h3>${t('reset')}</h3><p>${t('resetQ')}</p><div class="acts"><button class="btn ghost" id="rC">${t('cancel')}</button><button class="btn danger" id="rY">${t('yes')}</button></div>`);$('rC').onclick=close;$('rY').onclick=()=>{const l=S.lang;S=sample();S.lang=l;save();close();month=cur0;render()}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+render();
+}
+</script>
+</body>
+</html>
