@@ -1,0 +1,4 @@
+/* Self-hosted, Latin + Albanian subsets. Inter and Outfit are under the SIL Open Font License (see files in this folder). */
+@font-face{font-family:Inter;src:url(/fonts/inter-400.woff) format("woff");font-weight:300 500;font-style:normal;font-display:swap}
+@font-face{font-family:Inter;src:url(/fonts/inter-600.woff) format("woff");font-weight:600 900;font-style:normal;font-display:swap}
+@font-face{font-family:Outfit;src:url(/fonts/outfit-700.woff) format("woff");font-weight:500 900;font-style:normal;font-display:swap}
