@@ -31,6 +31,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .top{background:var(--blue);color:#fff;padding:12px max(4vw,14px) 0;position:sticky;top:0;z-index:5;padding-top:max(12px,env(safe-area-inset-top))}
 .bar{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:48px;padding-bottom:12px}
 .bname{margin-right:auto;overflow:hidden}
+.brandban{background:var(--blue);border-radius:16px;padding:16px 18px;margin:4px 0 18px;display:flex}.brandban svg{display:block}
 .bname b{display:block;font:700 18px/1.2 Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bname small{display:block;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg2{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:12px;overflow:hidden;flex:none}
@@ -281,7 +282,7 @@ const empty=(title,desc,btn)=>`<div class="empty">${ic('empty',40)}<b>${title}</
 const aptRow=(r,attr)=>`<button type="button" class="row" ${attr}><span class="apt">${esc(r.apt.nr)}</span><span class="grow"><b>${esc(r.apt.family)}</b><small class="num">${r.status==='partial'?t('left')+' '+money(r.left):t('fee')+' '+money(r.fee)+(r.sh?' + '+money(r.sh):'')}</small></span><span class="right"><span class="num amt">${money(r.total)}</span>${chip(r.status)}</span><span class="chev">${ic('chev',18)}</span></button>`;
 
 const views={
-choose(){return `<div class="fade"><h1 style="font-size:26px;margin:8px 0 4px">${t('who')}</h1><p style="color:var(--mut);margin:0 0 18px">${t('whoSub')}</p>
+choose(){return `<div class="fade"><div class="brandban"><svg width="116" height="72" viewBox="0 0 200 124" role="img" aria-label="Pallati Im – Ndërtesa ime"><rect x="0" y="0" width="200" height="124" rx="14" fill="#fff"/><path d="M0 14a14 14 0 0 1 14-14h172a14 14 0 0 1 14 14v40H0z" fill="#f08a24"/><rect x="0" y="54" width="200" height="9" fill="#f6c945"/><text x="100" y="40" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="33" fill="#fff">Pallati Im</text><text x="100" y="91" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="19" letter-spacing="1.4" fill="#1f3f8f">NDËRTESA IME</text><rect x="84" y="102" width="32" height="22" rx="5" fill="#1f3f8f"/></svg></div><h1 style="font-size:26px;margin:8px 0 4px">${t('who')}</h1><p style="color:var(--mut);margin:0 0 18px">${t('whoSub')}</p>
   <div class="roles"><button type="button" class="role" data-role="admin"><span class="ric" style="background:var(--blue)">${ic('exp',26)}</span><b>${t('admin')}</b><span>${t('adminD')}</span></button>
   <button type="button" class="role" data-role="res"><span class="ric" style="background:var(--or)">${ic('my',26)}</span><b>${t('resident')}</b><span>${t('residentD')}</span></button></div><p class="note" style="margin-top:16px">${t('demo')}</p></div>`},
 pick(){return `<div class="fade"><h1 style="font-size:22px;margin:4px 0 12px">${t('pick')}</h1><div class="card list">${S.apts.filter(a=>activeIn(a,cur0)).map(a=>`<button type="button" class="row" data-pick="${a.id}"><span class="apt">${esc(a.nr)}</span><span class="grow"><b>${esc(a.family)}</b></span><span class="chev">${ic('chev',18)}</span></button>`).join('')}</div><p class="note">${t('pickNote')}</p></div>`},

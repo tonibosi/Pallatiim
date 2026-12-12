@@ -45,7 +45,7 @@ a{color:inherit}
 <style>
 .nav{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff;padding:10px max(5vw,16px)}
 .nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font:800 21px Outfit,sans-serif;text-decoration:none;margin-right:auto;min-height:44px}
+.logo{display:flex;align-items:center;text-decoration:none;margin-right:auto;min-height:44px;padding:6px 0}.logo svg{display:block}
 .nav nav{display:flex;gap:18px;flex-wrap:wrap}
 .nav nav a{text-decoration:none;opacity:.85;font-weight:500;padding:10px 0;min-height:44px;display:inline-flex;align-items:center;transition:opacity .15s}.nav nav a:hover{opacity:1}
 .lang{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:10px;overflow:hidden}
@@ -56,9 +56,13 @@ a{color:inherit}
  .nav.open nav{display:flex}.nav nav a{border-top:1px solid rgba(255,255,255,.15);padding:12px 2px}}
 </style>
 <header class="nav"><div class="wrap">
-  <a class="logo" href="#top" aria-label="Pallati Im">
-    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="6" width="28" height="26" rx="4" fill="#fff"/><rect x="3" y="6" width="28" height="7" rx="3" fill="#f08a24"/><rect x="3" y="11" width="28" height="3" fill="#f6c945"/><g fill="#1f3f8f"><rect x="8" y="17" width="5" height="5" rx="1"/><rect x="21" y="17" width="5" height="5" rx="1"/><rect x="14" y="24" width="6" height="8" rx="1"/></g></svg>
-    Pallati Im</a>
+  <a class="logo" href="#top" aria-label="Pallati Im – Ndërtesa ime">
+    <svg width="90" height="56" viewBox="0 0 200 124" aria-hidden="true"><rect x="0" y="0" width="200" height="124" rx="14" fill="#fff"/>
+<path d="M0 14a14 14 0 0 1 14-14h172a14 14 0 0 1 14 14v40H0z" fill="#f08a24"/>
+<rect x="0" y="54" width="200" height="9" fill="#f6c945"/>
+<text x="100" y="40" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="33" fill="#fff">Pallati Im</text>
+<text x="100" y="91" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="19" letter-spacing="1.4" fill="#1f3f8f">NDËRTESA IME</text>
+<rect x="84" y="102" width="32" height="22" rx="5" fill="#1f3f8f"/></svg></a>
   <nav aria-label="Main" id="mainNav">
     <a href="#features" data-en="Features">Veçoritë</a>
     <a href="#how" data-en="How it works">Si funksionon</a>

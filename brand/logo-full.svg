@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 178" role="img" aria-label="Pallati Im – Ndërtesa ime">
+<title>Pallati Im – Ndërtesa ime</title>
+<rect x="0" y="0" width="288" height="178" rx="16" fill="#fff"/>
+<path d="M0 16a16 16 0 0 1 16-16h256a16 16 0 0 1 16 16v38H0z" fill="#f08a24"/>
+<rect x="0" y="54" width="288" height="12" fill="#f6c945"/>
+<text x="144" y="41" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="34" fill="#fff">Pallati Im</text>
+<rect x="24" y="84" width="34" height="34" rx="6" fill="#1f3f8f"/><rect x="230" y="84" width="34" height="34" rx="6" fill="#1f3f8f"/>
+<text x="144" y="108" text-anchor="middle" font-family="Inter,sans-serif" font-weight="600" font-size="15" letter-spacing="2.5" fill="#1f3f8f">NDËRTESA IME</text>
+<rect x="124" y="132" width="40" height="46" rx="6" fill="#1f3f8f"/>
+</svg>
